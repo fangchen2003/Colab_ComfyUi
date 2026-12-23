@@ -1,0 +1,43 @@
+# Model weights & checkpoints (keep out of git)
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.onnx
+*.gguf
+*.sft
+
+# Archives & large bundles
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.rar
+
+# Bridge runtime secrets & logs
+session.json
+*.log
+bridge_logs/
+
+# Training caches & local datasets
+datasets/
+*.npz
+*.cache
+wandb/
+tensorboard/
+events.out.tfevents.*
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
