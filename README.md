@@ -23,7 +23,7 @@
    - `models/`、`input/`、`output/`：模型权重与输入输出实时落盘到云盘
    - `user/default/workflows/` 与 `comfy.settings.json`：工作流与界面配置持久化
    - `lora_workspace/{datasets,configs,outputs}`：LoRA 数据集、训练配置与输出权重
-2. **ComfyUI 绘图**：在本地高速 SSD 部署 ComfyUI（可选自动安装 `ComfyUI-Manager` 与自定义节点），通过 `uv` 快速安装依赖，并使用 Cloudflare Quick Tunnel 打开 Web UI。
+2. **ComfyUI 绘图**：在本地高速 SSD 部署 ComfyUI（可选自动安装 `ComfyUI-Manager` 与自定义节点），通过 `uv` 快速安装依赖，并支持在 **Colab 原生代理**、**Cloudflare Tunnel** 与 **ngrok** 之间自由切换打开 Web UI。
 3. **LoRA 训练（炼丹）**：在独立虚拟环境（`/content/trainers/`）中按需安装并运行两套训练器：
    - `kohya-ss/sd-scripts`（Anima / SDXL / Flux LoRA）
    - `ostris/ai-toolkit`（Krea 2 / MOSS-Image LoRA）
