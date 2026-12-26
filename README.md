@@ -9,7 +9,7 @@
 ```text
 .
 ├── notebooks/
-│   └── Colab_Comfyui.ipynb     # Colab 启动笔记本（本地 SSD 加速 + 云盘软链接 + 远程控制桥）
+│   └── Colab_Comfyui.ipynb     # Colab 交互式笔记本（ComfyUI 绘图 + LoRA 训练）
 ├── workflows/                  # ComfyUI 工作流 JSON 归档
 ├── generations/                # 跑图记录（按日期/主题归档样图、提示词、参数与复现笔记）
 └── lora-training/              # LoRA 炼丹记录（按模型/实验归档配置、超参、Loss 与评测对比）
@@ -17,17 +17,17 @@
 
 ## Colab 运行环境说明
 
-使用 [`notebooks/Colab_Comfyui.ipynb`](./notebooks/Colab_Comfyui.ipynb) 启动环境，核心架构如下：
+使用 [`notebooks/Colab_Comfyui.ipynb`](./notebooks/Colab_Comfyui.ipynb) 启动环境，按分区块交互式运行（支持 Colab 表单参数）：
 
 1. **云盘挂载与目录持久化**：Google Drive 中的 `/content/drive/MyDrive/ComfyUI` 保存持久化资产，并通过软链接映射至 Colab 本地 SSD `/content/ComfyUI`：
    - `models/`、`input/`、`output/`：模型权重与输入输出实时落盘到云盘
    - `user/default/workflows/` 与 `comfy.settings.json`：工作流与界面配置持久化
    - `lora_workspace/{datasets,configs,outputs}`：LoRA 数据集、训练配置与输出权重
-   - `bridge/`：远程控制桥脚本（`colab_bridge_server.py`）与训练环境安装脚本（`setup_trainers.sh`）
-2. **加速与依赖管理**：支持从云盘单文件镜像 `comfyui_local_bundle.tar.gz` 极速解压至本地 SSD，并使用 `uv` 统一安装 ComfyUI 核心与所有 `custom_nodes` 依赖。
-3. **无 UI 远程控制桥与显存安全切换**：内置 HTTP Bridge + Cloudflare Quick Tunnel，支持在 ComfyUI 跑图模式与 LoRA 炼丹模式之间安全切换显存；内置训练器安装脚本支持：
-   - `kohya-ss/sd-scripts`（Anima LoRA）
+2. **ComfyUI 绘图**：在本地高速 SSD 部署 ComfyUI（可选自动安装 `ComfyUI-Manager` 与自定义节点），通过 `uv` 快速安装依赖，并使用 Cloudflare Quick Tunnel 打开 Web UI。
+3. **LoRA 训练（炼丹）**：在独立虚拟环境（`/content/trainers/`）中按需安装并运行两套训练器：
+   - `kohya-ss/sd-scripts`（Anima / SDXL / Flux LoRA）
    - `ostris/ai-toolkit`（Krea 2 / MOSS-Image LoRA）
+4. **常用工具箱**：内置模型/LoRA 多线程下载（`aria2c`）、残留进程与显存清理、以及退出前安全卸载 Google Drive。
 
 ## 索引导航
 
