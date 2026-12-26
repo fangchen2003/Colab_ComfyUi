@@ -22,9 +22,10 @@
 1. **真人角色定妆照（`characters/`）**
    - 每位主角准备 **1 张正面高清晰自然光实拍照**（无过度磨皮/塑料感）；
    - 如需补充侧面/背面/全身图，在 `H3 Context Image` 中必须将补充图的 **`Belongs to`** 设为该主角卡片，否则 H3 会当成两个不同的人来回跳脸。
-2. **角色专属声线（`voices/`）**
-   - 每位主角准备 **1 段 5–10 秒干净无 BGM 的清晰人声 `.wav`**；
-   - 在 `H3 Context Audio` 设为 `Use as: Voice` 并绑定 `Whose voice: 对应角色`，确保跨 20+ 场次时同一演员的声音音色保持一致。
+2. **角色专属声线（`voices/` + 本机 Irodori-TTS v5 双模式锚定）**
+   - 在笔记本运行 `1.4`（从云盘 `音频视频/TTS` 解包至独立 `/content/upstream-v5` 环境并核对 `Irodori-TTS-v5-Small-Quantized` 与 `Semantic-DACVAE-Japanese-32dim`），再通过 `1.5` 编辑 `scripts/voice_cast.json` 绑定已有参考音目录（如 `kayoko-pilot/refs`、`mika-pilot/refs`）或用 `voice_caption` 纯文本捏声：
+     - **模式 A（声线锚点 `voice_anchors`）**：为每位角色合成 5–10 秒干净声线锚点 `.wav` 并自动同步至 `input/irodori_voices/<PROJECT_NAME>/`；在 `H3 Context Audio` 设为 **`Use as: Voice`** + **`Whose voice: @角色`**，即可让 H3 跨 20+ 场次（含中文/日语跨语言）保持统一音色。
+     - **模式 B（逐场原声对口型 `scene_dialogue`）**：按 `1.3` 分镜脚本逐镜合成台词并拼装成整场 `S01_xxx_dialogue_lock.wav` 同步至 `input/irodori_scenes/<PROJECT_NAME>/`；在 `H3 Director` 时间轴右键设为 **`Audio use: lock (exact audio)`**，原样锁定 Irodori 演绎并驱动精准对口型（日语剧情片最佳）。
 3. **主场景空镜图（`scenes_ref/`）**
    - 频繁出现的室内/外景各准备 1 张统一光照的空镜参考图，避免切换机位时环境跳变。
 4. **全局画风锁定卡片（`Look` Text Card）**

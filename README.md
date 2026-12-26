@@ -38,10 +38,11 @@
 独立于跑图/炼丹环境（本地独立目录 `/content/ComfyUI_MiniMaxH3`、端口 `8189`、云盘默认目录 `/content/drive/MyDrive/ComfyUI_MiniMaxH3`），面向 **Colab A100（40G/80G）与 G4（RTX PRO 6000 Blackwell 96G）** 的 5–15 分钟真人 AI 长视频生产管线：
 
 1. **双层云端 LLM 编剧内置（0 显存占用）**：`1.2`–`1.3` 接入任意 OpenAI 兼容 API 一键生成全片人物/场景圣经、逐场 `H3 Director` 可复制分镜脚本与 SRT 字幕草稿（支持单场重写与断点续写）；`4.1` 启动时自动透传 API Key 环境变量供 ComfyUI 内置 `H3 AI Loader` 使用。
-2. **导演工作流与权重一键部署**：自动部署 ComfyUI、`ComfyUI-MiniMaxH3-Director-Enhanced` 与 `ComfyUI-VideoHelperSuite`，并按显存与磁盘空间一键拉取 `Comfy-Org/MiniMax-H3` 核心权重（`Ref2VA` / `FL2VA`、`qwen3vl_32b`、双 VAE、Turbo LoRA 与 `taeh3` 预览小 VAE）。
-3. **A100 / G4 自适应显存策略**：启动时自动识别显存（G4 96G / A100 80G 启用 `--highvram`，A100 40G 自动回落默认 `normalvram` 避免爆显存），并按内核句柄精准管理 H3 进程与隧道。
-4. **长片分场拼接工作台**：支持末帧抽取（供下一场首帧无缝衔接）、场次时长盘点与清单生成，以及 FFmpeg 批量统一规格/帧率、EBU R128 响度归一化、硬切/交叉淡化转场、全局 BGM 混音与中文字幕烧录。
-5. **配套手册**：分场模板、人物/声线锁定规范、云端 LLM 编剧与提示词速查见 [`workflows/minimax_h3_live_action_guide.md`](./workflows/minimax_h3_live_action_guide.md)。
+2. **本地 Irodori-TTS v5 角色配音锚定**：`1.4`–`1.5` 复用云盘 `音频视频/TTS` 内的 `upstream-v5`、v5 量化模型与 DACVAE，在独立 `/content/upstream-v5` 虚拟环境运行（用完即退释放显存），同时支持**角色 5–10 秒声线锚点（Voice）**和**按分镜逐场合成原声轨（Audio Lock 精准对口型）**，并自动同步至 ComfyUI `input/`。
+3. **导演工作流与权重一键部署**：自动部署 ComfyUI、`ComfyUI-MiniMaxH3-Director-Enhanced` 与 `ComfyUI-VideoHelperSuite`（可选 `ComfyUI-IrodoriTTS`），并按显存与磁盘空间一键拉取 `Comfy-Org/MiniMax-H3` 核心权重（`Ref2VA` / `FL2VA`、`qwen3vl_32b`、双 VAE、Turbo LoRA 与 `taeh3` 预览小 VAE）。
+4. **A100 / G4 自适应显存策略**：启动时自动识别显存（G4 96G / A100 80G 启用 `--highvram`，A100 40G 自动回落默认 `normalvram` 避免爆显存），并按内核句柄精准管理 H3 进程与隧道。
+5. **长片分场拼接工作台**：支持末帧抽取（供下一场首帧无缝衔接）、场次时长盘点与清单生成，以及 FFmpeg 批量统一规格/帧率、EBU R128 响度归一化、硬切/交叉淡化转场、全局 BGM 混音与中文字幕烧录。
+6. **配套手册**：分场模板、人物/声线锁定规范、云端 LLM 编剧、Irodori-TTS 配音锚定与提示词速查见 [`workflows/minimax_h3_live_action_guide.md`](./workflows/minimax_h3_live_action_guide.md)。
 
 ## 索引导航
 
