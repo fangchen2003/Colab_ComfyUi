@@ -1,23 +1,27 @@
 # Colab ComfyUI 跑图与炼丹记录
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_Comfyui.ipynb)
+[![Open In Colab (跑图与炼丹)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_Comfyui.ipynb)
+[![Open In Colab (MiniMax H3 真人长视频)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_MiniMax_H3_Video.ipynb)
 
-本仓库用于归档个人在 Google Colab 中使用 **ComfyUI** 进行图像生成（跑图）与 **LoRA 训练（炼丹）** 的实验过程、工作流配置、参数笔记与结果对比。
+本仓库用于归档个人在 Google Colab 中使用 **ComfyUI** 进行图像生成（跑图）、**LoRA 训练（炼丹）** 以及 **MiniMax H3 真人 AI 长视频生产** 的实验过程、工作流配置、参数笔记与结果对比。
 
 ## 目录结构
 
 ```text
 .
 ├── notebooks/
-│   └── Colab_Comfyui.ipynb     # Colab 交互式笔记本（ComfyUI 绘图 + LoRA 训练）
-├── workflows/                  # ComfyUI 工作流 JSON 归档
-├── generations/                # 跑图记录（按日期/主题归档样图、提示词、参数与复现笔记）
-└── lora-training/              # LoRA 炼丹记录（按模型/实验归档配置、超参、Loss 与评测对比）
+│   ├── Colab_Comfyui.ipynb            # Colab 交互式笔记本（ComfyUI 绘图 + LoRA 训练）
+│   └── Colab_MiniMax_H3_Video.ipynb   # Colab 独立笔记本（MiniMax H3 真人长视频 + FFmpeg 多场拼接，A100/G4）
+├── workflows/                         # ComfyUI 工作流 JSON 与实战手册归档
+├── generations/                       # 跑图记录（按日期/主题归档样图、提示词、参数与复现笔记）
+└── lora-training/                     # LoRA 炼丹记录（按模型/实验归档配置、超参、Loss 与评测对比）
 ```
 
 ## Colab 运行环境说明
 
-使用 [`notebooks/Colab_Comfyui.ipynb`](./notebooks/Colab_Comfyui.ipynb) 启动环境，按分区块交互式运行（支持 Colab 表单参数）：
+### 1) 跑图与炼丹：[`notebooks/Colab_Comfyui.ipynb`](./notebooks/Colab_Comfyui.ipynb)
+
+按分区块交互式运行（支持 Colab 表单参数）：
 
 1. **云盘挂载与目录持久化**：Google Drive 中的 `/content/drive/MyDrive/ComfyUI` 保存持久化资产，与 Colab 本地 SSD `/content/ComfyUI` 协同工作：
    - `models/`：通过 `extra_model_paths.yaml` 实现 **本地 SSD + 云盘混合加载**（同名优先本地高速 SSD，兼顾极速加载与云盘持久化）
@@ -28,6 +32,15 @@
    - `kohya-ss/sd-scripts`（Anima / SDXL / Flux LoRA）
    - `ostris/ai-toolkit`（Krea 2 / MOSS-Image LoRA）
 4. **常用工具箱**：内置模型/LoRA 多线程下载（`aria2c`，支持直存本地 SSD 极速加载或保存到云盘）、残留进程与显存清理、以及退出前安全卸载 Google Drive。
+
+### 2) MiniMax H3 真人长视频：[`notebooks/Colab_MiniMax_H3_Video.ipynb`](./notebooks/Colab_MiniMax_H3_Video.ipynb)
+
+独立于跑图/炼丹环境，面向 **Colab A100（40G/80G）与 G4（RTX PRO 6000 Blackwell 96G）** 的 5–15 分钟真人 AI 长视频生产管线（云盘默认目录 `/content/drive/MyDrive/ComfyUI_MiniMaxH3`）：
+
+1. **导演工作流与权重一键部署**：自动部署 ComfyUI、`ComfyUI-MiniMaxH3-Director-Enhanced` 与 `ComfyUI-VideoHelperSuite`，并按显存与磁盘空间一键拉取 `Comfy-Org/MiniMax-H3` 核心权重（`Ref2VA` / `FL2VA`、`qwen3vl_32b`、双 VAE、Turbo LoRA 与 `taeh3` 预览小 VAE）。
+2. **A100 / G4 自适应显存策略**：启动时自动识别显存（G4 96G / A100 80G 启用 `--highvram`，A100 40G 自动回落默认 `normalvram` 避免爆显存）。
+3. **长片分场拼接工作台**：支持末帧抽取（供下一场首帧无缝衔接）、场次时长盘点与清单生成，以及 FFmpeg 批量统一规格/帧率、EBU R128 响度归一化、硬切/交叉淡化转场、全局 BGM 混音与中文字幕烧录。
+4. **配套手册**：分场模板、人物/声线锁定规范与提示词速查见 [`workflows/minimax_h3_live_action_guide.md`](./workflows/minimax_h3_live_action_guide.md)。
 
 ## 索引导航
 
