@@ -19,15 +19,15 @@
 
 使用 [`notebooks/Colab_Comfyui.ipynb`](./notebooks/Colab_Comfyui.ipynb) 启动环境，按分区块交互式运行（支持 Colab 表单参数）：
 
-1. **云盘挂载与目录持久化**：Google Drive 中的 `/content/drive/MyDrive/ComfyUI` 保存持久化资产，并通过软链接映射至 Colab 本地 SSD `/content/ComfyUI`：
-   - `models/`、`input/`、`output/`：模型权重与输入输出实时落盘到云盘
-   - `user/default/workflows/` 与 `comfy.settings.json`：工作流与界面配置持久化
+1. **云盘挂载与目录持久化**：Google Drive 中的 `/content/drive/MyDrive/ComfyUI` 保存持久化资产，与 Colab 本地 SSD `/content/ComfyUI` 协同工作：
+   - `models/`：通过 `extra_model_paths.yaml` 实现 **本地 SSD + 云盘混合加载**（同名优先本地高速 SSD，兼顾极速加载与云盘持久化）
+   - `input/`、`output/`、`user/default/workflows/` 与 `comfy.settings.json`：软链接到云盘实时持久化
    - `lora_workspace/{datasets,configs,outputs}`：LoRA 数据集、训练配置与输出权重
-2. **ComfyUI 绘图**：在本地高速 SSD 部署 ComfyUI（可选自动安装 `ComfyUI-Manager` 与自定义节点），通过 `uv` 快速安装依赖，并支持在 **Colab 原生代理**、**Cloudflare Tunnel** 与 **ngrok** 之间自由切换打开 Web UI。
+2. **ComfyUI 绘图**：在本地高速 SSD 部署 ComfyUI（可选自动安装 `ComfyUI-Manager` 与自定义节点），通过 `uv` 快速安装依赖，支持 **后台运行**（不阻塞其他单元格，可边跑图边从 HF 下载模型）以及 **Colab 原生代理 / Cloudflare Tunnel / ngrok** 三种 Web UI 访问方式。
 3. **LoRA 训练（炼丹）**：在独立虚拟环境（`/content/trainers/`）中按需安装并运行两套训练器：
    - `kohya-ss/sd-scripts`（Anima / SDXL / Flux LoRA）
    - `ostris/ai-toolkit`（Krea 2 / MOSS-Image LoRA）
-4. **常用工具箱**：内置模型/LoRA 多线程下载（`aria2c`）、残留进程与显存清理、以及退出前安全卸载 Google Drive。
+4. **常用工具箱**：内置模型/LoRA 多线程下载（`aria2c`，支持直存本地 SSD 极速加载或保存到云盘）、残留进程与显存清理、以及退出前安全卸载 Google Drive。
 
 ## 索引导航
 
