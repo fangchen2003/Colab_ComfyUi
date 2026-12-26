@@ -9,6 +9,10 @@
 - **单场控制在 15–45 秒**（对应 2–5 个镜头，每个镜头建议 **≥ 3 秒**）：`H3 Director` 会自动切成多个 ~10 秒 Render Parts 在隐空间无缝衔接音画，既能保证场内连贯，又能避免单次队列过长导致画质漂移或 Colab 断线丢进度。
 - **按场归档**：每场满意的成片放入云盘 `projects/<PROJECT_NAME>/rendered_scenes/`，统一按顺序命名（如 `S01_office_intro.mp4`、`S02_corridor_talk.mp4`），最后用笔记本第 5 节一键标准化、统一响度并拼接成 5–15 分钟成片。
 
+### 双层云端 LLM 编剧协同（0 显存占用）
+1. **笔记本内置总编剧（`1.2`–`1.3`）**：接入 OpenAI 兼容 API（Gemini / DeepSeek / OpenAI / Qwen / OpenRouter / 自定义中转），先用 `1.2` 生成 `bible_and_outline.json` 与 `01_资产与分场总纲.md`（锁定全片角色 `@Handle`、服装连戏锁、定妆生图提示词与分场表），再用 `1.3` 逐场展开可直接粘贴进 `H3 Director` 的 `What happens?` / `Spoken` 脚本与全片 `subtitles_draft.srt`（支持填 `SCENE_RANGE="S03"` + `OVERWRITE_EXISTING=True` 单场重写）。
+2. **ComfyUI 画布内置 `H3 AI Loader`（`4.1` 自动鉴权）**：在 Colab Secrets 配置 `LLM_API_KEY`（或运行过 `1.2`）后，`4.1` 启动 H3 ComfyUI 时会自动透传 `MINIMAX_DIRECTOR_VLM_API_KEY` / `OPENAI_API_KEY` 环境变量。画布中将 `H3 AI Loader` 设为 `Source: API / Custom`，填好 `Base URL` 与 `Model`（Key 栏留空），即可使用卡片 `Analyze`、一键拆分镜与单镜 `Enhance`。
+
 ---
 
 ## 二、开工前必做：全片“视觉 + 声线”锚点资产清单
