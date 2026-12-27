@@ -1,7 +1,9 @@
 # Colab ComfyUI 跑图与炼丹记录
 
 [![Open In Colab (跑图与炼丹)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_Comfyui.ipynb)
-[![Open In Colab (MiniMax H3 真人长视频)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_MiniMax_H3_Video.ipynb)
+[![Open In Colab (H3 阶段1：剧本与配音 CPU/T4)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/H3_01_Script_And_Voice.ipynb)
+[![Open In Colab (H3 阶段2：ComfyUI渲染 A100/G4)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/H3_02_ComfyUI_Render.ipynb)
+[![Open In Colab (H3 阶段3：长片总拼 CPU)](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/H3_03_Post_And_Stitch.ipynb)
 
 本仓库用于归档个人在 Google Colab 中使用 **ComfyUI** 进行图像生成（跑图）、**LoRA 训练（炼丹）** 以及 **MiniMax H3 真人 AI 长视频生产** 的实验过程、工作流配置、参数笔记与结果对比。
 
@@ -11,7 +13,10 @@
 .
 ├── notebooks/
 │   ├── Colab_Comfyui.ipynb            # Colab 交互式笔记本（ComfyUI 绘图 + LoRA 训练）
-│   └── Colab_MiniMax_H3_Video.ipynb   # Colab 独立笔记本（MiniMax H3 真人长视频 + FFmpeg 多场拼接，A100/G4）
+│   ├── H3_01_Script_And_Voice.ipynb   # 【推荐】MiniMax H3 阶段 1：AI 编剧、资产同步与 Irodori-TTS 配音（CPU / T4-L4）
+│   ├── H3_02_ComfyUI_Render.ipynb     # 【推荐】MiniMax H3 阶段 2：ComfyUI 分场视频渲染与验收归档（A100 / G4 专用）
+│   ├── H3_03_Post_And_Stitch.ipynb    # 【推荐】MiniMax H3 阶段 3：FFmpeg 批量总拼、响度统一与字幕合成（免费 CPU）
+│   └── Colab_MiniMax_H3_Video.ipynb   # MiniMax H3 旧版一体化笔记本（保留历史兼容）
 ├── workflows/                         # ComfyUI 工作流 JSON 与实战手册归档
 ├── generations/                       # 跑图记录（按日期/主题归档样图、提示词、参数与复现笔记）
 └── lora-training/                     # LoRA 炼丹记录（按模型/实验归档配置、超参、Loss 与评测对比）
@@ -33,16 +38,21 @@
    - `ostris/ai-toolkit`（Krea 2 / MOSS-Image LoRA）
 4. **常用工具箱**：内置模型/LoRA 多线程下载（`aria2c`，支持直存本地 SSD 极速加载或保存到云盘）、残留进程与显存清理、以及退出前安全卸载 Google Drive。
 
-### 2) MiniMax H3 真人长视频：[`notebooks/Colab_MiniMax_H3_Video.ipynb`](./notebooks/Colab_MiniMax_H3_Video.ipynb)
+### 2) MiniMax H3 真人长视频（推荐：三阶段算力分离 + 云盘进度协同）
 
-独立于跑图/炼丹环境（本地独立目录 `/content/ComfyUI_MiniMaxH3`、端口 `8189`、云盘默认目录 `/content/drive/MyDrive/ComfyUI_MiniMaxH3`），面向 **Colab A100（40G/80G）与 G4（RTX PRO 6000 Blackwell 96G）** 的 5–15 分钟真人 AI 长视频生产管线：
+独立于跑图/炼丹环境（本地独立目录 `/content/ComfyUI_MiniMaxH3`、端口 `8189`、云盘默认目录 `/content/drive/MyDrive/ComfyUI_MiniMaxH3`），通过共享的云盘进度文件 **`projects/<PROJECT_NAME>/project_state.json`** 在三个轻量级笔记本之间无缝交接进度，**仅在真正渲染视频时才开启 A100 / G4，最大限度节省算力**：
 
-1. **双层云端 LLM 编剧内置（0 显存占用）**：`1.2`–`1.3` 接入任意 OpenAI 兼容 API 一键生成全片人物/场景圣经、逐场 `H3 Director` 可复制分镜脚本与 SRT 字幕草稿（支持单场重写与断点续写）；`4.1` 启动时自动透传 API Key 环境变量供 ComfyUI 内置 `H3 AI Loader` 使用。
-2. **本地 Irodori-TTS v5 角色配音锚定**：`1.4`–`1.5` 复用云盘 `音频视频/TTS` 内的 `upstream-v5`、v5 量化模型与 DACVAE，在独立 `/content/upstream-v5` 虚拟环境运行（用完即退释放显存），同时支持**角色 5–10 秒声线锚点（Voice）**和**按分镜逐场合成原声轨（Audio Lock 精准对口型）**，并自动同步至 ComfyUI `input/`。
-3. **导演工作流与权重一键部署**：自动部署 ComfyUI、`ComfyUI-MiniMaxH3-Director-Enhanced` 与 `ComfyUI-VideoHelperSuite`（可选 `ComfyUI-IrodoriTTS`），并按显存与磁盘空间一键拉取 `Comfy-Org/MiniMax-H3` 核心权重（`Ref2VA` / `FL2VA`、`qwen3vl_32b`、双 VAE、Turbo LoRA 与 `taeh3` 预览小 VAE）。
-4. **A100 / G4 自适应显存策略**：启动时自动识别显存（G4 96G / A100 80G 启用 `--highvram`，A100 40G 自动回落默认 `normalvram` 避免爆显存），并按内核句柄精准管理 H3 进程与隧道。
-5. **长片分场拼接工作台**：支持末帧抽取（供下一场首帧无缝衔接）、场次时长盘点与清单生成，以及 FFmpeg 批量统一规格/帧率、EBU R128 响度归一化、硬切/交叉淡化转场、全局 BGM 混音与中文字幕烧录。
-6. **配套手册**：分场模板、人物/声线锁定规范、云端 LLM 编剧、Irodori-TTS 配音锚定与提示词速查见 [`workflows/minimax_h3_live_action_guide.md`](./workflows/minimax_h3_live_action_guide.md)。
+| 阶段 | 笔记本 | 推荐运行时 | 核心职责 |
+| :---: | :--- | :---: | :--- |
+| **阶段 1** | [`H3_01_Script_And_Voice.ipynb`](./notebooks/H3_01_Script_And_Voice.ipynb) | **免费 CPU**（配音切 **T4 / L4**） | 云端 OpenAI 兼容 LLM 编剧（人物圣经、分场脚本、SRT 草稿）、定妆照/空镜同步至 `input/`、本机 Irodori-TTS v5 声线锚点 & 逐场 Lock 对口型音轨 |
+| **阶段 2** | [`H3_02_ComfyUI_Render.ipynb`](./notebooks/H3_02_ComfyUI_Render.ipynb) | **A100（40G/80G）或 G4（96G）** | 部署 ComfyUI + `H3 Director`（自动同步内置模板并规避不兼容 `taeh3` 崩溃）、拉取核心权重、A100/G4 自适应显存启动、单场剧本速查卡（`4.2`）与单场归档/抽末帧（`4.3`） |
+| **阶段 3** | [`H3_03_Post_And_Stitch.ipynb`](./notebooks/H3_03_Post_And_Stitch.ipynb) | **免费 CPU** | 自动盘点已渲染场次生成 `scene_list.txt`、按视频真实时长重算 `subtitles_synced.srt`、FFmpeg 批量统一规格 + EBU R128 响度归一化 + 转场 + 可选 BGM/中文字幕烧录 |
+
+- **云盘断点续作与存量项目兼容**：任意阶段挂载 Drive 后都会自动扫描 `scripts/`、`voices/`、`rendered_scenes/` 与 `last_frames/`，实时刷新 `project_state.json` 进度看板（已有的历史项目如 `demo_drama_ep01` 无需手动迁移，直接填入相同 `PROJECT_NAME` 即可续接）。
+- **安全与隔离约定**：`H3_02` 严格保留独立目录 `/content/ComfyUI_MiniMaxH3`、端口 `8189`、无破坏性存储初始化与按内核句柄精准停止进程（不使用全局 `pkill`）；API Key 仅保留在内存/Colab Secrets，绝不写入 `project_state.json` 或工作流文件。
+- **旧版一体化笔记本**：[`notebooks/Colab_MiniMax_H3_Video.ipynb`](./notebooks/Colab_MiniMax_H3_Video.ipynb) 保留不动以兼容旧链接；新项目建议优先使用上方三阶段分离版。
+- **配套手册**：分场模板、人物/声线锁定规范、云端 LLM 编剧、Irodori-TTS 配音锚定与提示词速查见 [`workflows/minimax_h3_live_action_guide.md`](./workflows/minimax_h3_live_action_guide.md)。
+
 
 ## 索引导航
 

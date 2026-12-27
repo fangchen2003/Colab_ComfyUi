@@ -1,32 +1,38 @@
 # MiniMax H3 真人 AI 长视频制作与分场拼接速查手册
 
-配合 [`notebooks/Colab_MiniMax_H3_Video.ipynb`](../notebooks/Colab_MiniMax_H3_Video.ipynb) 使用，面向 **5～15 分钟真人剧情短片**，基于 **ComfyUI + `ComfyUI-MiniMaxH3-Director-Enhanced`** 落地。
+配合三阶段分离版笔记本使用（通过云盘 `projects/<PROJECT_NAME>/project_state.json` 自动同步进度；旧版一体化 [`Colab_MiniMax_H3_Video.ipynb`](../notebooks/Colab_MiniMax_H3_Video.ipynb) 保留兼容），面向 **5～15 分钟真人剧情短片**，基于 **ComfyUI + `ComfyUI-MiniMaxH3-Director-Enhanced`** 落地：
+
+- **阶段 1（免费 CPU / T4-L4）**：[`H3_01_Script_And_Voice.ipynb`](../notebooks/H3_01_Script_And_Voice.ipynb) — AI 编剧分场、角色/场景资产同步、本机 Irodori-TTS v5 配音锚定
+- **阶段 2（A100 / G4 专用）**：[`H3_02_ComfyUI_Render.ipynb`](../notebooks/H3_02_ComfyUI_Render.ipynb) — ComfyUI + `H3 Director` 渲染、单场剧本速查卡、一键验收归档与抽末帧
+- **阶段 3（免费 CPU）**：[`H3_03_Post_And_Stitch.ipynb`](../notebooks/H3_03_Post_And_Stitch.ipynb) — 场次盘点、按实测时长校准 SRT、FFmpeg 批量总拼与响度统一
 
 ---
 
-## 一、长片生产架构（为什么必须“分场渲染 + FFmpeg 总拼”）
+## 一、长片生产架构（为什么必须“算力分离 + 分场渲染 + FFmpeg 总拼”）
 
+- **按需使用 GPU**：写剧本、同步图片和最终 FFmpeg 拼接在免费 CPU 运行时完成；Irodori-TTS 配音用 T4/L4 即可；**仅在真正跑视频推理时才开 A100/G4**，每拍完一场立刻归档到云盘，随时可断开高算力机器。
+- **云盘进度中心（`project_state.json`）**：三个笔记本共用 `/content/drive/MyDrive/ComfyUI_MiniMaxH3/projects/<PROJECT_NAME>/project_state.json`，每次挂载都会自动扫描 `scripts/`、`voices/`、`rendered_scenes/` 与 `last_frames/`，实时打印全片完成度（如 `S01 ✅ / S02 ⏳`）。
 - **单场控制在 15–45 秒**（对应 2–5 个镜头，每个镜头建议 **≥ 3 秒**）：`H3 Director` 会自动切成多个 ~10 秒 Render Parts 在隐空间无缝衔接音画，既能保证场内连贯，又能避免单次队列过长导致画质漂移或 Colab 断线丢进度。
-- **按场归档**：每场满意的成片放入云盘 `projects/<PROJECT_NAME>/rendered_scenes/`，统一按顺序命名（如 `S01_office_intro.mp4`、`S02_corridor_talk.mp4`），最后用笔记本第 5 节一键标准化、统一响度并拼接成 5–15 分钟成片。
+- **按场归档**：在 `H3_02` 每渲染完一场，直接运行 `4.3` 一键复制到云盘 `rendered_scenes/`（统一命名 `S01_xxx.mp4`、`S02_xxx.mp4`）、可选抽取末帧并更新 `project_state.json`；全片完成后切去免费 CPU 的 `H3_03` 一次出片。
 
 ### 双层云端 LLM 编剧协同（0 显存占用）
-1. **笔记本内置总编剧（`1.2`–`1.3`）**：接入 OpenAI 兼容 API（Gemini / DeepSeek / OpenAI / Qwen / OpenRouter / 自定义中转），先用 `1.2` 生成 `bible_and_outline.json` 与 `01_资产与分场总纲.md`（锁定全片角色 `@Handle`、服装连戏锁、定妆生图提示词与分场表），再用 `1.3` 逐场展开可直接粘贴进 `H3 Director` 的 `What happens?` / `Spoken` 脚本与全片 `subtitles_draft.srt`（支持填 `SCENE_RANGE="S03"` + `OVERWRITE_EXISTING=True` 单场重写）。
-2. **ComfyUI 画布内置 `H3 AI Loader`（`4.1` 自动鉴权）**：在 Colab Secrets 配置 `LLM_API_KEY`（或运行过 `1.2`）后，`4.1` 启动 H3 ComfyUI 时会自动透传 `MINIMAX_DIRECTOR_VLM_API_KEY` / `OPENAI_API_KEY` 环境变量。画布中将 `H3 AI Loader` 设为 `Source: API / Custom`，填好 `Base URL` 与 `Model`（Key 栏留空），即可使用卡片 `Analyze`、一键拆分镜与单镜 `Enhance`。
+1. **阶段 1 总编剧（`H3_01` 的 `2.1`–`2.2`，免费 CPU）**：接入 OpenAI 兼容 API（Gemini / DeepSeek / OpenAI / Qwen / OpenRouter / 自定义中转），先用 `2.1` 生成 `bible_and_outline.json` 与 `01_资产与分场总纲.md`（锁定全片角色 `@Handle`、服装连戏锁、定妆生图提示词与分场表），再用 `2.2` 逐场展开可直接粘贴进 `H3 Director` 的 `What happens?` / `Spoken` 脚本与全片 `subtitles_draft.srt`（支持填 `SCENE_RANGE="S03"` + `OVERWRITE_EXISTING=True` 单场重写）。
+2. **阶段 2 ComfyUI 内置 `H3 AI Loader`（`H3_02` 的 `4.1` 自动鉴权）**：在 Colab Secrets 配置 `LLM_API_KEY` 后，`4.1` 启动 H3 ComfyUI 时会自动透传 `MINIMAX_DIRECTOR_VLM_API_KEY` / `OPENAI_API_KEY` 环境变量。画布中将 `H3 AI Loader` 设为 `Source: API / Custom`，填好 `Base URL` 与 `Model`（Key 栏留空），即可使用卡片 `Analyze`、一键拆分镜与单镜 `Enhance`。
 
 ---
 
 ## 二、开工前必做：全片“视觉 + 声线”锚点资产清单
 
-在生成第 1 个镜头前，先把所有跨场复用的资产放进 `projects/<PROJECT_NAME>/`（并复制到 `input/` 或直接在 H3 Director 卡片上传）：
+在进入阶段 2（A100/G4）前，先在阶段 1（`H3_01`）把所有跨场复用的资产放进 `projects/<PROJECT_NAME>/` 并同步到 ComfyUI `input/`：
 
-1. **真人角色定妆照（`characters/`）**
+1. **真人角色定妆照（`characters/` -> `H3_01` 的 `3.1` 一键同步）**
    - 每位主角准备 **1 张正面高清晰自然光实拍照**（无过度磨皮/塑料感）；
    - 如需补充侧面/背面/全身图，在 `H3 Context Image` 中必须将补充图的 **`Belongs to`** 设为该主角卡片，否则 H3 会当成两个不同的人来回跳脸。
-2. **角色专属声线（`voices/` + 本机 Irodori-TTS v5 双模式锚定）**
-   - 在笔记本运行 `1.4`（从云盘 `音频视频/TTS` 解包至独立 `/content/upstream-v5` 环境并核对 `Irodori-TTS-v5-Small-Quantized` 与 `Semantic-DACVAE-Japanese-32dim`），再通过 `1.5` 编辑 `scripts/voice_cast.json` 绑定已有参考音目录（如 `kayoko-pilot/refs`、`mika-pilot/refs`）或用 `voice_caption` 纯文本捏声：
-     - **模式 A（声线锚点 `voice_anchors`）**：为每位角色合成 5–10 秒干净声线锚点 `.wav` 并自动同步至 `input/irodori_voices/<PROJECT_NAME>/`；在 `H3 Context Audio` 设为 **`Use as: Voice`** + **`Whose voice: @角色`**，即可让 H3 跨 20+ 场次（含中文/日语跨语言）保持统一音色。
-     - **模式 B（逐场原声对口型 `scene_dialogue`）**：按 `1.3` 分镜脚本逐镜合成台词并拼装成整场 `S01_xxx_dialogue_lock.wav` 同步至 `input/irodori_scenes/<PROJECT_NAME>/`；在 `H3 Director` 时间轴右键设为 **`Audio use: lock (exact audio)`**，原样锁定 Irodori 演绎并驱动精准对口型（日语剧情片最佳）。
-3. **主场景空镜图（`scenes_ref/`）**
+2. **角色专属声线（`voices/` + `H3_01` 的 `4.1`–`4.2` 本机 Irodori-TTS v5 双模式锚定）**
+   - 将 `H3_01` 运行时切到 **T4 / L4**，运行 `4.1`（从云盘 `音频视频/TTS` 解包至独立 `/content/upstream-v5` 环境并核对 `Irodori-TTS-v5-Small-Quantized` 与 `Semantic-DACVAE-Japanese-32dim`），再通过 `4.2` 编辑 `scripts/voice_cast.json` 绑定已有参考音目录（如 `kayoko-pilot/refs`、`mika-pilot/refs`）或用 `voice_caption` 纯文本捏声：
+     - **模式 A（声线锚点 `voice_anchors`）**：为每位角色合成 5–10 秒干净声线锚点 `.wav` 并自动同步至 `input/irodori_voices/<PROJECT_NAME>/`；在 `H3 Context Audio` 中给卡片起**独立名称**（如 `AoiVoice`，切勿与角色图 `Aoi` 重名），设为 **`Use as: Voice`** + **`Whose voice: Aoi`**，即可让 H3 跨 20+ 场次保持统一音色。
+     - **模式 B（逐场原声对口型 `scene_dialogue`）**：按 `2.2` 分镜脚本逐镜合成台词并拼装成整场 `S01_xxx_dialogue_lock.wav` 同步至 `input/irodori_scenes/<PROJECT_NAME>/`；在 `H3 Director` 时间轴右键设为 **`Audio use: lock (exact audio)`**，原样锁定 Irodori 演绎并驱动精准对口型（日语剧情片最佳）。
+3. **主场景空镜图（`scenes_ref/` -> `H3_01` 的 `3.1` 一键同步）**
    - 频繁出现的室内/外景各准备 1 张统一光照的空镜参考图，避免切换机位时环境跳变。
 4. **全局画风锁定卡片（`Look` Text Card）**
    - 写死一套实拍摄影风格描述，所有场次复用，例如：
@@ -40,7 +46,7 @@
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | S01 | `S01_cafe_meet.mp4` | 25s（3 镜） | `Ref2VA`（Workflow 2） | `@Lin` + `@Chen` + `@LinVoice` + `@ChenVoice` + `@Cafe` | 开场硬入 |
 | S02 | `S02_street_follow.mp4` | 20s（2 镜） | `Ref2VA`（Workflow 2） | `@Lin` + `@StreetNight` | 硬切转场 |
-| S03 | `S03_door_close.mp4` | 10s（1 镜） | `FL2VA`（Workflow 4） | `S02_last_frame.png`（由 5.1 抽取） | 末帧无缝续接 |
+| S03 | `S03_door_close.mp4` | 10s（1 镜） | `FL2VA`（Workflow 4） | `S02_last_frame.png`（由 `H3_02` 的 `4.3` 抽取） | 末帧无缝续接 |
 
 ---
 
@@ -50,11 +56,11 @@
 1. **景别与清晰运镜**（必须写一句明确运镜，否则 H3 会自行乱切机位）：如 `Medium close-up, slow handheld push-in toward @Lin.`
 2. **人物朝向与具体动作**（明确方向，避免倒走/反身）：如 `@Lin turns her head to the left, sets the porcelain cup gently on the wooden table, and looks straight at @Chen with a calm expression.`
 3. **精准对白（填在 `Spoken` 栏，不要混在画面描述里）**：
-   - 选择说话人 `@Lin`、语言 `Chinese`、语气（如 `quietly and firmly`），再填逐字台词；Director 会自动编译成官方 `<Subject 1> (S1) says, <d>[Chinese] ...</d>` 格式。
+   - 选择说话人 `@Lin`、语言 `Chinese` / `Japanese`、语气（如 `quietly and firmly`），再填逐字台词；Director 会自动编译成官方 `<Subject 1> (S1) says, <d>[Chinese] ...</d>` 格式。
 4. **环境声与配乐（`overall_soundscape` / `non_diegetic_music`）**：
    - 写清环境底噪（如 `soft cafe room tone, distant rain on window glass, gentle clink of ceramic cup`），让原生立体声更有真实临场感。
 
-### 2. 关键参数避坑表
+### 2. 关键参数与常见报错避坑表
 
 | 项目 | 推荐设置 | 原因说明 |
 | :--- | :--- | :--- |
@@ -62,5 +68,8 @@
 | **FL2V Turbo LoRA 步数** | **8 步** | 搭配 `minimax_h3_fl2v_turbo_8step_v1.0` 效果最稳 |
 | **原生画幅（短边 768）** | 横屏 `1344×768` / 竖屏 `768×1344` | 严格落在 H3 原生训练画幅与 32 倍数约束内，兼顾细节与显存 |
 | **A100 40GB 显存参数** | 不开 `--highvram` | `ref2va`(21G) + `qwen3vl_32b`(15.7G) + VAE(5.8G) ≈ 42.5G，40G 卡必须用 `normalvram` 自动换出 |
+| **Context 卡片连线与命名** | 图接 `image_*`、音接 `audio_*`、音频卡另起名 | 音频卡若与角色图同名会报 `name used twice`（应命名为 `AoiVoice` 并在 `Whose voice` 选 `Aoi`）；接错 `video_*` 端口会报 `Connect a video Context node` |
+| **Preview VAE (`taeh3`) 报错** | 不下载 9.79MB 的 `taeh3.safetensors` | `Kijai/MiniMax-H3-TAE` 为 2D 预览文件，与 `NGProjectRender` 自动加载的 `comfy.sd.VAE()` 不兼容，会触发 `ERROR: VAE is invalid: None`；`H3_02` 已默认关闭并自动清理该不兼容文件 |
 | **局部瑕疵修复** | 用内置 `Retake Stitch` | 某场里仅 1 段口型或动作翻车时局部重拍，无需重跑整场 |
 | **超 60 秒单场防 OOM** | 用 `NG Collect Video` 替代 `NG Collect` | 逐段写盘，避免长片全帧常驻内存 |
+
