@@ -28,10 +28,11 @@
 1. **真人角色定妆照（`characters/` -> `H3_01` 的 `3.1` 一键同步）**
    - 每位主角准备 **1 张正面高清晰自然光实拍照**（无过度磨皮/塑料感）；
    - 如需补充侧面/背面/全身图，在 `H3 Context Image` 中必须将补充图的 **`Belongs to`** 设为该主角卡片，否则 H3 会当成两个不同的人来回跳脸。
-2. **角色专属声线（`voices/` + `H3_01` 的 `4.1`–`4.2` 本机 Irodori-TTS v5 双模式锚定）**
-   - 将 `H3_01` 运行时切到 **T4 / L4**，运行 `4.1`（从云盘 `音频视频/TTS` 解包至独立 `/content/upstream-v5` 环境并核对 `Irodori-TTS-v5-Small-Quantized` 与 `Semantic-DACVAE-Japanese-32dim`），再通过 `4.2` 编辑 `scripts/voice_cast.json` 绑定已有参考音目录（如 `kayoko-pilot/refs`、`mika-pilot/refs`）或用 `voice_caption` 纯文本捏声：
-     - **模式 A（声线锚点 `voice_anchors`）**：为每位角色合成 5–10 秒干净声线锚点 `.wav` 并自动同步至 `input/irodori_voices/<PROJECT_NAME>/`；在 `H3 Context Audio` 中给卡片起**独立名称**（如 `AoiVoice`，切勿与角色图 `Aoi` 重名），设为 **`Use as: Voice`** + **`Whose voice: Aoi`**，即可让 H3 跨 20+ 场次保持统一音色。
-     - **模式 B（逐场原声对口型 `scene_dialogue`）**：按 `2.2` 分镜脚本逐镜合成台词并拼装成整场 `S01_xxx_dialogue_lock.wav` 同步至 `input/irodori_scenes/<PROJECT_NAME>/`；在 `H3 Director` 时间轴右键设为 **`Audio use: lock (exact audio)`**，原样锁定 Irodori 演绎并驱动精准对口型（日语剧情片最佳）。
+2. **角色专属声线（`voices/` + `H3_01` 的 `4.1`–`4.2` 本机 Irodori-TTS v5 双声源并行锚定）**
+   - 运行 `4.1`（从云盘 `音频视频/TTS` 解包至独立 `/content/upstream-v5` 环境并核对 `Irodori-TTS-v5-Small-Quantized` 与 `Semantic-DACVAE-Japanese-32dim`），再在 `4.2` 中自由选择声源（**参考音克隆与纯文本捏声并行保存、互不覆盖**）：
+     - **`VOICE_SOURCE_MODE` + `QUICK_REF_BINDINGS`**：支持全局切换（`auto` / `ref_audio` / `voice_caption`）或按角色混搭（例如 `@Saki=/content/drive/MyDrive/音频视频/TTS/kayoko-pilot/refs; @Hina=caption`）。
+     - **模式 A（多候选声线锚点 `voice_anchors` + `apply_anchor_pick`）**：自动使用纯日语/英语 `voice_caption`（自动拦截中文防崩音），默认每角色生成 **3 条候选** 并在单元格内直接试听，满意后填 `ANCHOR_PICK_SPEC`（如 `@Saki=2, @Hina=1`）运行 `apply_anchor_pick` 即可秒锁正式锚点并同步至 `input/irodori_voices/<PROJECT_NAME>/`；在 `H3 Context Audio` 中起**独立名称**（如 `SakiVoice`），设为 **`Use as: Voice`** + **`Whose voice: Saki`**。
+     - **模式 B（逐场原声对口型 `scene_dialogue`）**：保持角色稳定日语 `style_caption`（默认 `CFG_SCALE_STYLE=3.5`），并将分镜情绪自动映射为规范 Irodori `[tag]` 短标签，按场次拼装为整场 `S01_xxx_dialogue_lock.wav` 同步至 `input/irodori_scenes/<PROJECT_NAME>/`；在 `H3 Director` 时间轴右键设为 **`Audio use: lock (exact audio)`**。
 3. **主场景空镜图（`scenes_ref/` -> `H3_01` 的 `3.1` 一键同步）**
    - 频繁出现的室内/外景各准备 1 张统一光照的空镜参考图，避免切换机位时环境跳变。
 4. **全局画风锁定卡片（`Look` Text Card）**
