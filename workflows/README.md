@@ -7,3 +7,5 @@
 | 工作流 / 文档 | 适用底模 | 用途说明 | 关键自定义节点 | 更新日期 |
 | :--- | :--- | :--- | :--- | :--- |
 | [`minimax_h3_live_action_guide.md`](./minimax_h3_live_action_guide.md) | MiniMax H3 (`Ref2VA` / `FL2VA`) | 真人 AI 长视频（5–15 分钟）分场、锚点锁定、提示词与 FFmpeg 拼接速查 | `ComfyUI-MiniMaxH3-Director-Enhanced` | 2026-12-26 |
+| [`anima_krea2_twopass.json`](./anima_krea2_twopass.json) | Anima Base v1.0 + Krea 2 Turbo (BF16) | 同 VAE（`qwen_image_vae`）二采：Anima 打底 → SesquiLSR 潜空间超分 → Krea 2 全精度精修 → ColorMatch 防偏色与滑块对比 | `SesquiLSR`、`rgthree-comfy`、`ComfyUI-KJNodes` | 2026-12-30 |
+| [`moss_krea2_twopass.json`](./moss_krea2_twopass.json) | MOSS-Image (BF16) + Krea 2 Turbo (BF16) | 跨 VAE 二采：MOSS 全精度强语义/文字打底 → Lanczos 缩放 → Krea 2 全精度精修 → ColorMatch 防偏色与滑块对比 | `rgthree-comfy`、`ComfyUI-KJNodes` | 2026-12-30 |

@@ -1,0 +1,468 @@
+{
+  "last_node_id": 24,
+  "last_link_id": 29,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [40, 120],
+      "size": [350, 82],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "Pass 1: Load MOSS-Image UNET (SFT BF16)",
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [1], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "UNETLoader"},
+      "widgets_values": ["moss_image_sft_bf16.safetensors", "default"]
+    },
+    {
+      "id": 2,
+      "type": "SkipLayerGuidanceDiTSimple",
+      "pos": [430, 120],
+      "size": [320, 130],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "title": "MOSS-Image 官方 SLG (Layer 22)",
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 1}
+      ],
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [2], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "SkipLayerGuidanceDiTSimple"},
+      "widgets_values": ["", "22", 0.0, 0.5]
+    },
+    {
+      "id": 3,
+      "type": "CLIPLoader",
+      "pos": [40, 240],
+      "size": [350, 106],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "title": "Pass 1: Load MOSS Text Encoder (Qwen3.5-9B BF16)",
+      "outputs": [
+        {"name": "CLIP", "type": "CLIP", "links": [3, 4], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "CLIPLoader"},
+      "widgets_values": ["qwen3.5_9b_bf16.safetensors", "moss_image", "default"]
+    },
+    {
+      "id": 4,
+      "type": "VAELoader",
+      "pos": [40, 390],
+      "size": [350, 58],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "title": "Pass 1 VAE (MOSS / FLUX.2 VAE)",
+      "outputs": [
+        {"name": "VAE", "type": "VAE", "links": [9], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "VAELoader"},
+      "widgets_values": ["flux2-vae_small.safetensors"]
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [430, 290],
+      "size": [430, 170],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "title": "Pass 1 正向提示词 (MOSS 强中文/长语义/文字排版)",
+      "inputs": [
+        {"name": "clip", "type": "CLIP", "link": 3}
+      ],
+      "outputs": [
+        {"name": "CONDITIONING", "type": "CONDITIONING", "links": [5], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "CLIPTextEncode"},
+      "widgets_values": [
+        "电影级夜景街拍人像：一位身穿黑色结构感风衣的东亚年轻女性站在雨后的东京涩谷街头，身后是发光的霓虹灯牌与中文/日文招牌，湿润的柏油路面反射出温暖的琥珀色与青色光晕，85mm 镜头浅景深，构图精准，自然光影与细腻胶片颗粒"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "CLIPTextEncode",
+      "pos": [430, 500],
+      "size": [430, 100],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "title": "Pass 1 负向提示词 (MOSS 官方推荐)",
+      "inputs": [
+        {"name": "clip", "type": "CLIP", "link": 4}
+      ],
+      "outputs": [
+        {"name": "CONDITIONING", "type": "CONDITIONING", "links": [6], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "CLIPTextEncode"},
+      "widgets_values": [
+        "nsfw, worst quality, bad anatomy, watermark, jpeg artifact"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [430, 640],
+      "size": [320, 106],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "title": "Pass 1 初始分辨率 (MOSS / FLUX.2 Latent)",
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [7], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "EmptyFlux2LatentImage"},
+      "widgets_values": [1024, 1024, 1]
+    },
+    {
+      "id": 8,
+      "type": "KSampler",
+      "pos": [910, 120],
+      "size": [320, 262],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "title": "Pass 1: MOSS-Image KSampler (可选 RES4LYF)",
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 2},
+        {"name": "positive", "type": "CONDITIONING", "link": 5},
+        {"name": "negative", "type": "CONDITIONING", "link": 6},
+        {"name": "latent_image", "type": "LATENT", "link": 7}
+      ],
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [8], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "KSampler"},
+      "widgets_values": [123456789, "randomize", 25, 2.5, "er_sde", "simple", 1.0]
+    },
+    {
+      "id": 9,
+      "type": "VAEDecode",
+      "pos": [910, 430],
+      "size": [210, 46],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "title": "Pass 1 VAEDecode (FLUX.2 VAE)",
+      "inputs": [
+        {"name": "samples", "type": "LATENT", "link": 8},
+        {"name": "vae", "type": "VAE", "link": 9}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [10, 11, 26, 28], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "VAEDecode"}
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "pos": [910, 520],
+      "size": [320, 310],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "title": "Pass 1 出图保存 (MOSS-Image)",
+      "inputs": [
+        {"name": "images", "type": "IMAGE", "link": 10}
+      ],
+      "properties": {"Node name for S&R": "SaveImage"},
+      "widgets_values": ["Pass1_MOSS"]
+    },
+    {
+      "id": 11,
+      "type": "ImageScaleBy",
+      "pos": [1330, 120],
+      "size": [315, 82],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "title": "跨 VAE 像素缩放 (1.0=原尺寸, 1.5=高清二采)",
+      "inputs": [
+        {"name": "image", "type": "IMAGE", "link": 11}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [12], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "ImageScaleBy"},
+      "widgets_values": ["lanczos", 1.5]
+    },
+    {
+      "id": 12,
+      "type": "VAELoader",
+      "pos": [1330, 250],
+      "size": [315, 58],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "title": "Pass 2 VAE (Krea 2 / Qwen-Image VAE)",
+      "outputs": [
+        {"name": "VAE", "type": "VAE", "links": [13, 23], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "VAELoader"},
+      "widgets_values": ["qwen_image_vae.safetensors"]
+    },
+    {
+      "id": 13,
+      "type": "VAEEncode",
+      "pos": [1330, 350],
+      "size": [210, 46],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "title": "编码至 Krea 2 潜空间",
+      "inputs": [
+        {"name": "pixels", "type": "IMAGE", "link": 12},
+        {"name": "vae", "type": "VAE", "link": 13}
+      ],
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [21], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "VAEEncode"}
+    },
+    {
+      "id": 14,
+      "type": "UNETLoader",
+      "pos": [1700, 120],
+      "size": [340, 82],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "title": "Pass 2: Load Krea 2 Turbo UNET (BF16)",
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [16], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "UNETLoader"},
+      "widgets_values": ["krea2_turbo_bf16.safetensors", "default"]
+    },
+    {
+      "id": 15,
+      "type": "CLIPLoader",
+      "pos": [1700, 240],
+      "size": [340, 106],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "title": "Pass 2: Load Krea 2 Text Encoder (Qwen3VL-4B BF16)",
+      "outputs": [
+        {"name": "CLIP", "type": "CLIP", "links": [17], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "CLIPLoader"},
+      "widgets_values": ["qwen3vl_4b_bf16.safetensors", "krea2", "default"]
+    },
+    {
+      "id": 16,
+      "type": "CLIPTextEncode",
+      "pos": [1700, 390],
+      "size": [420, 160],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "title": "Pass 2 正向提示词 (Krea 2 光影/纹理精修)",
+      "inputs": [
+        {"name": "clip", "type": "CLIP", "link": 17}
+      ],
+      "outputs": [
+        {"name": "CONDITIONING", "type": "CONDITIONING", "links": [18, 19], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "CLIPTextEncode"},
+      "widgets_values": [
+        "Cinematic editorial night street portrait of a young East Asian woman in a tailored black trench coat on a rain-slicked Tokyo street, glowing neon reflections on wet asphalt, warm amber and teal bokeh, 85mm lens, natural skin texture, rich micro-contrast, subtle analog film grain"
+      ]
+    },
+    {
+      "id": 17,
+      "type": "ConditioningZeroOut",
+      "pos": [1700, 590],
+      "size": [240, 26],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "title": "Krea 2 Turbo 零负向 (CFG=1)",
+      "inputs": [
+        {"name": "conditioning", "type": "CONDITIONING", "link": 19}
+      ],
+      "outputs": [
+        {"name": "CONDITIONING", "type": "CONDITIONING", "links": [20], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "ConditioningZeroOut"}
+    },
+    {
+      "id": 18,
+      "type": "KSampler",
+      "pos": [2170, 120],
+      "size": [320, 262],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "title": "Pass 2: Krea 2 Turbo KSampler (二采精修)",
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 16},
+        {"name": "positive", "type": "CONDITIONING", "link": 18},
+        {"name": "negative", "type": "CONDITIONING", "link": 20},
+        {"name": "latent_image", "type": "LATENT", "link": 21}
+      ],
+      "outputs": [
+        {"name": "LATENT", "type": "LATENT", "links": [22], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "KSampler"},
+      "widgets_values": [123456789, "randomize", 8, 1.0, "euler", "simple", 0.4]
+    },
+    {
+      "id": 19,
+      "type": "VAEDecode",
+      "pos": [2540, 120],
+      "size": [210, 46],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "title": "Pass 2 VAEDecode (Qwen-Image VAE)",
+      "inputs": [
+        {"name": "samples", "type": "LATENT", "link": 22},
+        {"name": "vae", "type": "VAE", "link": 23}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [25], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "VAEDecode"}
+    },
+    {
+      "id": 22,
+      "type": "ColorMatchV2",
+      "pos": [2540, 210],
+      "size": [290, 126],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "title": "KJNodes 色彩对齐 (防跨 VAE 偏色，0=关闭)",
+      "inputs": [
+        {"name": "image_target", "type": "IMAGE", "link": 25},
+        {"name": "image_ref", "type": "IMAGE", "link": 26}
+      ],
+      "outputs": [
+        {"name": "image", "type": "IMAGE", "links": [27, 29], "slot_index": 0}
+      ],
+      "properties": {"Node name for S&R": "ColorMatchV2"},
+      "widgets_values": ["mkl", 0.35, true]
+    },
+    {
+      "id": 20,
+      "type": "SaveImage",
+      "pos": [2880, 120],
+      "size": [340, 320],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "title": "Pass 2 最终成图 (MOSS + Krea 2)",
+      "inputs": [
+        {"name": "images", "type": "IMAGE", "link": 27}
+      ],
+      "properties": {"Node name for S&R": "SaveImage"},
+      "widgets_values": ["Pass2_MOSS_Krea2"]
+    },
+    {
+      "id": 23,
+      "type": "Image Comparer (rgthree)",
+      "pos": [2880, 480],
+      "size": [380, 360],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "title": "Pass 1 vs Pass 2 滑块实时对比 (rgthree)",
+      "inputs": [
+        {"name": "image_a", "type": "IMAGE", "link": 28},
+        {"name": "image_b", "type": "IMAGE", "link": 29}
+      ],
+      "outputs": [],
+      "properties": {"comparer_mode": "Slide"},
+      "widgets_values": []
+    },
+    {
+      "id": 24,
+      "type": "Fast Groups Muter (rgthree)",
+      "pos": [40, 900],
+      "size": [380, 130],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "title": "快速开关组 (抽卡/调文字时可先关闭 Pass 2)",
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "matchColors": "",
+        "matchTitle": "",
+        "showNav": true,
+        "sort": "position",
+        "customSortAlphabet": "",
+        "toggleRestriction": "default"
+      }
+    },
+    {
+      "id": 21,
+      "type": "MarkdownNote",
+      "pos": [460, 900],
+      "size": [980, 240],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "title": "MOSS-Image + Krea 2 (BF16) 黄金插件二采速查",
+      "properties": {},
+      "widgets_values": [
+        "### MOSS-Image BF16 (一采) + Krea 2 Turbo BF16 (二采)\n- **快速抽卡技巧**：用左侧 `Fast Groups Muter (rgthree)` 一键关闭 **Pass 2 组**，先用 MOSS 快速敲定复杂构图与中英文文字，满意后再开启 Pass 2 做 Krea 2 美学精修。\n- **ColorMatchV2（防跨 VAE 偏色）**：默认强度 `0.35`（`mkl`），在保留 Krea 2 光影与质感的同时稳住整体影调；设为 `0.0` 即关闭。\n- **滑块对比**：右侧 `Image Comparer (rgthree)` 悬停即可左右滑动对比 Pass 1 与 Pass 2。\n- **二采 Denoise 建议**：含清晰文字/海报用 `0.25~0.35`（防文字变形）；人像/场景精修用 `0.35~0.48`（默认 `0.40`）。\n- **显存监控**：顶栏已集成 `Crystools` 实时监控 A100 显存与 High-RAM；Pass 1 采样器可尝试切换已安装的 RES4LYF `res_2s` / `res_2m`。"
+      ]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, "MODEL"],
+    [2, 2, 0, 8, 0, "MODEL"],
+    [3, 3, 0, 5, 0, "CLIP"],
+    [4, 3, 0, 6, 0, "CLIP"],
+    [5, 5, 0, 8, 1, "CONDITIONING"],
+    [6, 6, 0, 8, 2, "CONDITIONING"],
+    [7, 7, 0, 8, 3, "LATENT"],
+    [8, 8, 0, 9, 0, "LATENT"],
+    [9, 4, 0, 9, 1, "VAE"],
+    [10, 9, 0, 10, 0, "IMAGE"],
+    [11, 9, 0, 11, 0, "IMAGE"],
+    [12, 11, 0, 13, 0, "IMAGE"],
+    [13, 12, 0, 13, 1, "VAE"],
+    [16, 14, 0, 18, 0, "MODEL"],
+    [17, 15, 0, 16, 0, "CLIP"],
+    [18, 16, 0, 18, 1, "CONDITIONING"],
+    [19, 16, 0, 17, 0, "CONDITIONING"],
+    [20, 17, 0, 18, 2, "CONDITIONING"],
+    [21, 13, 0, 18, 3, "LATENT"],
+    [22, 18, 0, 19, 0, "LATENT"],
+    [23, 12, 0, 19, 1, "VAE"],
+    [25, 19, 0, 22, 0, "IMAGE"],
+    [26, 9, 0, 22, 1, "IMAGE"],
+    [27, 22, 0, 20, 0, "IMAGE"],
+    [28, 9, 0, 23, 0, "IMAGE"],
+    [29, 22, 0, 23, 1, "IMAGE"]
+  ],
+  "groups": [
+    {
+      "title": "Pass 1: MOSS-Image SFT BF16 (强语义 / 中文长提示 / 文字与构图打底)",
+      "bounding": [20, 40, 1240, 820],
+      "color": "#3f789e"
+    },
+    {
+      "title": "Pass 2: 跨 VAE 缩放 + Krea 2 Turbo BF16 (光影/材质精修与对比)",
+      "bounding": [1300, 40, 1990, 830],
+      "color": "#8a5a44"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.52,
+      "offset": [20, 20]
+    }
+  },
+  "version": 0.4
+}
