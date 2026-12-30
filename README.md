@@ -8,7 +8,7 @@
 | :--- | :---: | :---: |
 | **通用跑图 & LoRA 炼丹** · [`Colab_Comfyui.ipynb`](./notebooks/Colab_Comfyui.ipynb) | L4 / A100 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_Comfyui.ipynb) |
 | **二采：Anima + Krea 2（BF16 全精度 + 6 插件）** · [`Colab_Anima_Krea2_TwoPass.ipynb`](./notebooks/Colab_Anima_Krea2_TwoPass.ipynb) | **A100 High-RAM** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_Anima_Krea2_TwoPass.ipynb) |
-| **二采：MOSS-Image + Krea 2（BF16 全精度 + 6 插件）** · [`Colab_MOSS_Krea2_TwoPass.ipynb`](./notebooks/Colab_MOSS_Krea2_TwoPass.ipynb) | **A100 High-RAM** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_MOSS_Krea2_TwoPass.ipynb) |
+| **二采：MOSS-Image + Krea 2（BF16 全精度 + 7 插件 + 面部保护与摄影后期）** · [`Colab_MOSS_Krea2_TwoPass.ipynb`](./notebooks/Colab_MOSS_Krea2_TwoPass.ipynb) | **A100 High-RAM** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/Colab_MOSS_Krea2_TwoPass.ipynb) |
 | **MiniMax H3 阶段 1：AI 编剧与配音** · [`H3_01_Script_And_Voice.ipynb`](./notebooks/H3_01_Script_And_Voice.ipynb) | 免费 CPU / T4-L4 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/H3_01_Script_And_Voice.ipynb) |
 | **MiniMax H3 阶段 2：ComfyUI 分场渲染** · [`H3_02_ComfyUI_Render.ipynb`](./notebooks/H3_02_ComfyUI_Render.ipynb) | A100 / G4 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/H3_02_ComfyUI_Render.ipynb) |
 | **MiniMax H3 阶段 3：FFmpeg 长片总拼** · [`H3_03_Post_And_Stitch.ipynb`](./notebooks/H3_03_Post_And_Stitch.ipynb) | 免费 CPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fangchen2003/Colab_ComfyUi/blob/main/notebooks/H3_03_Post_And_Stitch.ipynb) |
@@ -20,7 +20,7 @@
 ├── notebooks/
 │   ├── Colab_Comfyui.ipynb             # Colab 交互式笔记本（ComfyUI 绘图 + LoRA 训练）
 │   ├── Colab_Anima_Krea2_TwoPass.ipynb # 【二采】Anima Base v1.0 + Krea 2 Turbo (BF16) 同 VAE 潜空间二采
-│   ├── Colab_MOSS_Krea2_TwoPass.ipynb  # 【二采】MOSS-Image + Krea 2 Turbo (BF16) 强语义/文字 + 美学二采
+│   ├── Colab_MOSS_Krea2_TwoPass.ipynb  # 【二采】MOSS-Image + Krea 2 Turbo/RAW (BF16) 面部保护 + 摄影质感二采
 │   ├── H3_01_Script_And_Voice.ipynb    # 【推荐】MiniMax H3 阶段 1：AI 编剧、资产同步与 Irodori-TTS 配音（CPU / T4-L4）
 │   ├── H3_02_ComfyUI_Render.ipynb      # 【推荐】MiniMax H3 阶段 2：ComfyUI 分场视频渲染与验收归档（A100 / G4 专用）
 │   ├── H3_03_Post_And_Stitch.ipynb     # 【推荐】MiniMax H3 阶段 3：FFmpeg 批量总拼、响度统一与字幕合成（免费 CPU）
@@ -46,12 +46,12 @@
    - `ostris/ai-toolkit`（Krea 2 / MOSS-Image LoRA）
 4. **常用工具箱**：内置模型/LoRA 多线程下载（`aria2c`，支持直存本地 SSD 极速加载或保存到云盘）、残留进程与显存清理、以及退出前安全卸载 Google Drive。
 
-### 2) 专用二采工作流（A100 High-RAM 全精度 BF16 + 6 大黄金插件）
+### 2) 专用二采工作流（A100 High-RAM 全精度 BF16 + 黄金插件集）
 
-面向 **A100 High-RAM** 优化，默认全程拉取 **无量化 BF16 全精度权重** 直存 Colab 本地 SSD（也支持下拉一键切换量化），并在 `2.1` 自动安装 6 个画质/体验插件（`rgthree-comfy`、`SesquiLSR`、`ComfyUI-KJNodes`、`RES4LYF`、`ComfyUI-Crystools`、`ComfyUI-Lora-Manager`）及自动写入对应工作流 JSON：
+面向 **A100 High-RAM** 优化，默认全程拉取 **无量化 BF16 全精度权重** 直存 Colab 本地 SSD（也支持下拉一键切换量化），并在 `2.1` 自动安装画质/体验插件（基础 6 插件：`rgthree-comfy`、`SesquiLSR`、`ComfyUI-KJNodes`、`RES4LYF`、`ComfyUI-Crystools`、`ComfyUI-Lora-Manager`；MOSS+Krea 2 另含第 7 个插件 `comfyui-propost`）及自动写入对应工作流 JSON：
 
 - **Anima + Krea 2**（[`Colab_Anima_Krea2_TwoPass.ipynb`](./notebooks/Colab_Anima_Krea2_TwoPass.ipynb) / [`anima_krea2_twopass.json`](./workflows/anima_krea2_twopass.json)）：同 VAE（`qwen_image_vae`）潜空间直通，经 `SesquiLSR` 无损超分后交给 Krea 2 Turbo BF16 精修，搭配 `ColorMatchV2` 防偏色、`Image Comparer` 滑块对比与 `Fast Groups Muter` 一键关 Pass 2 抽卡。
-- **MOSS-Image + Krea 2**（[`Colab_MOSS_Krea2_TwoPass.ipynb`](./notebooks/Colab_MOSS_Krea2_TwoPass.ipynb) / [`moss_krea2_twopass.json`](./workflows/moss_krea2_twopass.json)）：MOSS-Image BF16（`Qwen3.5-9B BF16`）负责复杂中英文长提示词、布局与文字打底，经跨 VAE Lanczos 缩放后交给 Krea 2 Turbo BF16 做电影级光影/材质精修，同样内置 `ColorMatchV2`、滑块对比与一键静音组。
+- **MOSS-Image + Krea 2**（[`Colab_MOSS_Krea2_TwoPass.ipynb`](./notebooks/Colab_MOSS_Krea2_TwoPass.ipynb) / [`moss_krea2_twopass.json`](./workflows/moss_krea2_twopass.json)）：MOSS-Image BF16（`Qwen3.5-9B BF16`）负责复杂中英文长提示词、人物设计与文字打底，经跨 VAE Lanczos 缩放后交给 Krea 2（`3.1` 可选 `Turbo` / `RAW` / `both`）按独立摄影材质提示词与 `denoise=0.35`（固定种子方便 `0.25/0.35/0.45` 对照）精修；内置可一键跳过的**分区域面部身份保护**（`BatchCLIPSeg` + `DifferentialDiffusion`，人脸低重绘锁五官、衣料/发丝/背景高重绘提写实）与**摄影后期质感**（轻微高光晕染 + `ProPostFilmGrain` 暗部层次与银盐细颗粒），配合 `ColorMatchV2`、滑块对比与双快捷键开关（Muter 一键静音整条 Pass 2 抽卡 / Bypasser 一键跳过可选组）。
 
 ### 3) MiniMax H3 真人长视频（推荐：三阶段算力分离 + 云盘进度协同）
 
