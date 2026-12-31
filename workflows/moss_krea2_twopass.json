@@ -587,7 +587,7 @@
       "flags": {},
       "order": 15,
       "mode": 0,
-      "title": "Pass 2 独立摄影材质提示词 (关闭扩写，专注肤质/织物/光学成像)",
+      "title": "Pass 2 通用纯净摄影质感提示词 (无场景冲突；精修可在末尾补1句当前主体)",
       "inputs": [
         {
           "name": "clip",
@@ -610,7 +610,7 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "Authentic candid street photography, natural human skin texture with subtle pores and tonal variations, delicate individual hair strands, realistic dark wool fabric and knitwear texture, physically plausible neon reflections on wet asphalt, subtle atmospheric moisture, natural highlight roll-off, deep shadows with preserved details, restrained saturation, subtle organic film grain, realistic optical depth of field. A woman in a black coat on a rainy Japanese city street at night."
+        "Clean high-end editorial photography, crisp sharp focus, pristine clean image free of dust or stains, realistic natural surface materials and fine fabric detail, smooth healthy realistic skin texture, delicate hair strands, physically accurate lighting and reflections, natural highlight roll-off, clean shadows with preserved detail, balanced color fidelity, realistic optical depth of field."
       ]
     },
     {
@@ -965,7 +965,7 @@
         1.0,
         "euler",
         "simple",
-        0.35
+        0.28
       ]
     },
     {
@@ -1354,7 +1354,7 @@
       "title": "MOSS + Krea 2 (BF16) 进阶优化工作流速查（分区域保护 + 独立材质提示词 + 摄影后期）",
       "properties": {},
       "widgets_values": [
-        "### 核心优化设计（保留 MOSS 构图与人物设计 × 榨干 Krea 2 真实摄影质感）\n1. **S 级 · 分区域面部保护（可选组 `Pass 2A`）**：通过 `BatchCLIPSeg (face)` → `GrowMaskWithBlur` → `RemapMaskRange (min=0.60)` + 原生 `DifferentialDiffusion` 实现零接缝分区域降噪。Pass 2 全局 `denoise = 0.35` 时，**面部有效重绘约 `0.21`**（牢牢锁住 MOSS 原脸五官与下颌线，同时融入自然毛孔与环境霓虹光），**发丝/黑色大衣/雨夜背景保持 `0.35` 完整写实质感**。纯风景或海报时，用上方「可选优化一键跳过」关闭即可。\n2. **S 级 · 两阶段独立提示词**：Pass 1（MOSS）专注人物造型、场景布局与文字；Pass 2（Krea 2）改用**摄影材质与光学成像专用提示词**（不冲突重定义大衣款式与五官，且关闭自动扩写）。\n3. **S 级 · 单变量 Denoise 对照实验**：Pass 2 采样器默认**固定 Seed (`123456789`)**、默认 `denoise = 0.35`；固定 Pass 1 满意种子后，建议只调 `0.25 / 0.35 / 0.45` 三档做 A/B 对照。\n4. **A 级 · 摄影后期质感（可选组 `Pass 3`）**：`ImageBlur + ImageBlend (screen 0.05)` 提供极轻微霓虹高光柔化；`ProPostFilmGrain (Fine 0.22, src_gamma=1.05, sharpen=0)` 温柔恢复黑大衣暗部层次并叠加真实银盐细颗粒，拒绝过度锐化。可随时一键跳过对照 `Pass2_MOSS_Krea2` 直出图。\n5. **A 级 · Krea 2 RAW 探索**：若在笔记本 `3.1` 下载了 `krea2_raw_bf16`，可在节点 14 切换权重，并将节点 18 改为 `steps=36~52, cfg=3.5`（同时可给节点 17 换接负向提示词）对比不同摄影风格。"
+        "### 核心优化设计（保留 MOSS 构图与人物设计 × 榨干 Krea 2 干净真实摄影质感）\n1. **S 级 · 分区域面部保护（可选组 `Pass 2A`）**：通过 `BatchCLIPSeg (face)` → `GrowMaskWithBlur` → `RemapMaskRange (min=0.60)` + 原生 `DifferentialDiffusion` 实现零接缝分区域降噪。Pass 2 全局 `denoise = 0.28` 时（Krea 2 `shift=1.15` 实际起始 `sigma ≈ 0.32`），**面部有效重绘约 `0.17`**（牢牢锁住 MOSS 原脸五官与下颌线），**服装/发丝/背景保持 `0.28` 干净写实质感**。纯风景或海报时，用上方「可选优化一键跳过」关闭即可。\n2. **S 级 · 零冲突通用 Pass 2 摄影材质提示词**：Pass 1（MOSS）专注人物造型、场景布局与文字；Pass 2（节点 16）默认改为**无场景污染的通用纯净摄影材质提示词**（不含雨夜/柏油路/水汽/毛孔/胶片颗粒等易致脏词），换题材不改节点 16 也不会串味起脏点；精修大片时可在末尾补充 1 句当前画面英文概括与 1–2 个关键材质（如 `clean spotless mirror glass`）。\n3. **S 级 · 单变量 Denoise 对照实验**：Pass 2 采样器默认**固定 Seed (`123456789`)**、`denoise = 0.28`；室内/干净棚拍推荐 `0.25 ~ 0.28`，暗光街景/复杂材质可调到 `0.30 ~ 0.35`。\n4. **A 级 · 摄影后期质感（可选组 `Pass 3`）**：`ImageBlur + ImageBlend (screen 0.05)` 提供极轻微高光柔化；`ProPostFilmGrain (Fine 0.22, src_gamma=1.05, sharpen=0)` 温柔恢复暗部层次并叠加真实银盐细颗粒（颗粒统一放在 Pass 3 独立控制，不写在 Pass 2 提示词里）。可随时一键跳过对照 `Pass2_MOSS_Krea2` 直出图。\n5. **A 级 · Krea 2 RAW 探索**：若在笔记本 `3.1` 下载了 `krea2_raw_bf16`，可在节点 14 切换权重，并将节点 18 改为 `steps=36~52, cfg=3.5`（同时可给节点 17 换接负向提示词）对比不同摄影风格。"
       ]
     }
   ],
