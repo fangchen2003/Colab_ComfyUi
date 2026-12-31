@@ -1,8 +1,8 @@
 {
   "id": "7e4d1b92-3c8a-4f2b-8a6d-5c9e3f1b2a02",
   "revision": 0,
-  "last_node_id": 35,
-  "last_link_id": 42,
+  "last_node_id": 37,
+  "last_link_id": 44,
   "nodes": [
     {
       "id": 1,
@@ -56,7 +56,7 @@
         {
           "name": "model",
           "type": "MODEL",
-          "link": 1
+          "link": 43
         }
       ],
       "outputs": [
@@ -847,7 +847,7 @@
         {
           "name": "model",
           "type": "MODEL",
-          "link": 16
+          "link": 44
         }
       ],
       "outputs": [
@@ -1354,7 +1354,129 @@
       "title": "MOSS + Krea 2 (BF16) 进阶优化工作流速查（分区域保护 + 独立材质提示词 + 摄影后期）",
       "properties": {},
       "widgets_values": [
-        "### 核心优化设计（保留 MOSS 构图与人物设计 × 榨干 Krea 2 干净真实摄影质感）\n1. **S 级 · 分区域面部保护（可选组 `Pass 2A`）**：通过 `BatchCLIPSeg (face)` → `GrowMaskWithBlur` → `RemapMaskRange (min=0.60)` + 原生 `DifferentialDiffusion` 实现零接缝分区域降噪。Pass 2 全局 `denoise = 0.28` 时（Krea 2 `shift=1.15` 实际起始 `sigma ≈ 0.32`），**面部有效重绘约 `0.17`**（牢牢锁住 MOSS 原脸五官与下颌线），**服装/发丝/背景保持 `0.28` 干净写实质感**。纯风景或海报时，用上方「可选优化一键跳过」关闭即可。\n2. **S 级 · 零冲突通用 Pass 2 摄影材质提示词**：Pass 1（MOSS）专注人物造型、场景布局与文字；Pass 2（节点 16）默认改为**无场景污染的通用纯净摄影材质提示词**（不含雨夜/柏油路/水汽/毛孔/胶片颗粒等易致脏词），换题材不改节点 16 也不会串味起脏点；精修大片时可在末尾补充 1 句当前画面英文概括与 1–2 个关键材质（如 `clean spotless mirror glass`）。\n3. **S 级 · 单变量 Denoise 对照实验**：Pass 2 采样器默认**固定 Seed (`123456789`)**、`denoise = 0.28`；室内/干净棚拍推荐 `0.25 ~ 0.28`，暗光街景/复杂材质可调到 `0.30 ~ 0.35`。\n4. **A 级 · 摄影后期质感（可选组 `Pass 3`）**：`ImageBlur + ImageBlend (screen 0.05)` 提供极轻微高光柔化；`ProPostFilmGrain (Fine 0.22, src_gamma=1.05, sharpen=0)` 温柔恢复暗部层次并叠加真实银盐细颗粒（颗粒统一放在 Pass 3 独立控制，不写在 Pass 2 提示词里）。可随时一键跳过对照 `Pass2_MOSS_Krea2` 直出图。\n5. **A 级 · Krea 2 RAW 探索**：若在笔记本 `3.1` 下载了 `krea2_raw_bf16`，可在节点 14 切换权重，并将节点 18 改为 `steps=36~52, cfg=3.5`（同时可给节点 17 换接负向提示词）对比不同摄影风格。\n6. **预置常用 LoRA 与 Krea2Edit 节点**：`3.1` 默认下载 5 套常用 LoRA 到 `models/loras/`（MOSS Mini Turbo 4/8 步、Moss-RealismEnhancer-V1、krea2_realism_lora、Chinese_Beauty_KR2、krea2_identity_edit_v2），可用 `Power Lora Loader (rgthree)` 插在节点 1→2（Pass 1）或节点 14→28（Pass 2）之间；锁脸/指令改图可直接在 ComfyUI 模板中打开 `ComfyUI-Krea2Edit` 自带的 `krea2_identity_edit.json`。"
+        "### 核心优化设计（保留 MOSS 构图与人物设计 × 榨干 Krea 2 干净真实摄影质感）\n1. **S 级 · 分区域面部保护（可选组 `Pass 2A`）**：通过 `BatchCLIPSeg (face)` → `GrowMaskWithBlur` → `RemapMaskRange (min=0.60)` + 原生 `DifferentialDiffusion` 实现零接缝分区域降噪。Pass 2 全局 `denoise = 0.28` 时（Krea 2 `shift=1.15` 实际起始 `sigma ≈ 0.32`），**面部有效重绘约 `0.17`**（牢牢锁住 MOSS 原脸五官与下颌线），**服装/发丝/背景保持 `0.28` 干净写实质感**。纯风景或海报时，用上方「可选优化一键跳过」关闭即可。\n2. **S 级 · 零冲突通用 Pass 2 摄影材质提示词**：Pass 1（MOSS）专注人物造型、场景布局与文字；Pass 2（节点 16）默认改为**无场景污染的通用纯净摄影材质提示词**（不含雨夜/柏油路/水汽/毛孔/胶片颗粒等易致脏词），换题材不改节点 16 也不会串味起脏点；精修大片时可在末尾补充 1 句当前画面英文概括与 1–2 个关键材质（如 `clean spotless mirror glass`）。\n3. **S 级 · 单变量 Denoise 对照实验**：Pass 2 采样器默认**固定 Seed (`123456789`)**、`denoise = 0.28`；室内/干净棚拍推荐 `0.25 ~ 0.28`，暗光街景/复杂材质可调到 `0.30 ~ 0.35`。\n4. **A 级 · 摄影后期质感（可选组 `Pass 3`）**：`ImageBlur + ImageBlend (screen 0.05)` 提供极轻微高光柔化；`ProPostFilmGrain (Fine 0.22, src_gamma=1.05, sharpen=0)` 温柔恢复暗部层次并叠加真实银盐细颗粒（颗粒统一放在 Pass 3 独立控制，不写在 Pass 2 提示词里）。可随时一键跳过对照 `Pass2_MOSS_Krea2` 直出图。\n5. **A 级 · Krea 2 RAW 探索**：若在笔记本 `3.1` 下载了 `krea2_raw_bf16`，可在节点 14 切换权重，并将节点 18 改为 `steps=36~52, cfg=3.5`（同时可给节点 17 换接负向提示词）对比不同摄影风格。\n6. **内置 LoRA 快捷加载槽（节点 36 / 37）**：Pass 1 与 Pass 2 均已内置 `Power Lora Loader (rgthree)`（默认全部关闭），点一下开关即可启用预置 LoRA，或点 `+ Add Lora` 自由添加；启用 MOSS Mini Turbo 4/8 步抽卡时，请同步把 Pass 1 `KSampler (节点 8)` 改为 `4` 或 `8` 步、`CFG = 1.0`。锁脸/指令改图请直接从左侧模板打开 `ComfyUI-Krea2Edit` 自带的 `krea2_identity_edit.json`（搭配 `krea2_identity_edit_v2.safetensors`）。"
+      ]
+    },
+    {
+      "id": 36,
+      "type": "Power Lora Loader (rgthree)",
+      "pos": [
+        40,
+        490
+      ],
+      "size": [
+        350,
+        220
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "title": "Pass 1 LoRA 快捷加载 (默认关闭，勾选启用)",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            43
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "properties": {
+        "Show Strengths": "Single Strength"
+      },
+      "widgets_values": [
+        {},
+        {
+          "on": false,
+          "lora": "Moss-RealismEnhancer-V1.safetensors",
+          "strength": 0.9,
+          "strengthTwo": null
+        },
+        {},
+        ""
+      ]
+    },
+    {
+      "id": 37,
+      "type": "Power Lora Loader (rgthree)",
+      "pos": [
+        2190,
+        430
+      ],
+      "size": [
+        340,
+        210
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "title": "Pass 2 LoRA 快捷加载 (默认关闭，建议强度 0.4~0.7)",
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 16
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            44
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "properties": {
+        "Show Strengths": "Single Strength"
+      },
+      "widgets_values": [
+        {},
+        {
+          "on": false,
+          "lora": "krea2_realism_lora.safetensors",
+          "strength": 0.5,
+          "strengthTwo": null
+        },
+        {
+          "on": false,
+          "lora": "Chinese_Beauty_KR2_onetrainer.safetensors",
+          "strength": 0.6,
+          "strengthTwo": null
+        },
+        {},
+        ""
       ]
     }
   ],
@@ -1363,7 +1485,7 @@
       1,
       1,
       0,
-      2,
+      36,
       0,
       "MODEL"
     ],
@@ -1467,7 +1589,7 @@
       16,
       14,
       0,
-      28,
+      37,
       0,
       "MODEL"
     ],
@@ -1662,6 +1784,22 @@
       23,
       1,
       "IMAGE"
+    ],
+    [
+      43,
+      36,
+      0,
+      2,
+      0,
+      "MODEL"
+    ],
+    [
+      44,
+      37,
+      0,
+      28,
+      0,
+      "MODEL"
     ]
   ],
   "groups": [
